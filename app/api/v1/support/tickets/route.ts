@@ -12,6 +12,7 @@ import { queueTicketOpenedEmail } from "@/lib/email/outbound-events";
 import { sendSlackChannelMessage } from "@/lib/notifications/slack";
 import { ticketOpenedSlackMessage } from "@/lib/notifications/ticket-messages";
 import { getSupportService } from "@/lib/support/services";
+import { turnstilePassed } from "@/lib/support/turnstile";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ type WidgetTicketPayload = {
   description?: unknown;
   attachments?: unknown;
   session_id?: unknown;
+  captcha_token?: unknown;
 };
 
 type ExistingWidgetTicket = {
@@ -202,6 +204,14 @@ export async function POST(request: Request) {
     payload = (await request.json()) as WidgetTicketPayload;
   } catch {
     return supportJson(request, { error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  if (!(await turnstilePassed(request, payload.captcha_token))) {
+    return supportJson(
+      request,
+      { error: "We couldn't confirm you're not a robot. Please try again." },
+      { status: 403 }
+    );
   }
 
   const merchantId = normalizeMerchantId(payload.merchant_id);

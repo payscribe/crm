@@ -173,7 +173,7 @@
 		".ps-support-chat{display:flex;flex:1;min-height:0;width:100%;flex-direction:column;background:#f8fafc}.ps-support-chat-status{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e5e7eb;background:#fff;padding:11px 16px}.ps-support-chat-status strong{font-size:12px;color:#374151}.ps-support-live{display:inline-flex;align-items:center;gap:5px;color:#15803d;font-size:11px;font-weight:600}.ps-support-live:before{content:'';width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.12)}.ps-support-messages{display:flex;flex:1;min-height:0;flex-direction:column;gap:12px;overflow-y:auto;padding:16px;scroll-behavior:smooth}.ps-support-message{max-width:82%;border-radius:16px;padding:10px 12px;box-shadow:0 1px 2px rgba(15,23,42,.06)}.ps-support-message-agent{align-self:flex-start;border:1px solid #e5e7eb;border-bottom-left-radius:5px;background:#fff;color:#1f2937}.ps-support-message-customer{align-self:flex-end;border-bottom-right-radius:5px;background:#3362b0;color:#fff}.ps-support-message-meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:5px;font-size:10px;opacity:.72}.ps-support-message-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}.ps-support-attachment{margin-top:9px;overflow:hidden;border:1px solid rgba(255,255,255,.28);border-radius:11px;color:inherit;font-size:11px}.ps-support-message-agent .ps-support-attachment{border-color:#e5e7eb}.ps-support-attachment-preview{display:block;height:128px;background:#fff;color:#222;text-decoration:none}.ps-support-attachment-preview img,.ps-support-attachment-preview iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}.ps-support-attachment-preview iframe{pointer-events:none}.ps-support-attachment-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px}.ps-support-attachment-name{min-width:0;flex:1 1 100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.ps-support-attachment-action{display:inline-flex;border-radius:6px;background:rgba(255,255,255,.14);padding:3px 7px;color:inherit;font-weight:700;text-decoration:none}.ps-support-message-agent .ps-support-attachment-action{background:#eef2ff;color:#315fae}.ps-support-chat-empty{margin:auto;color:#6b7280;text-align:center;font-size:12px}.ps-support-chat-actions{display:flex;flex:0 0 auto;gap:14px;margin:0!important;border-top:1px solid #eef0f3;background:#fff;padding:8px 16px}.ps-support-chat-actions button{flex:0 0 auto!important;min-height:auto!important;padding:5px 0!important;font-size:12px}.ps-support-composer{display:grid;flex:0 0 auto;grid-template-columns:44px minmax(0,1fr) auto;align-items:end;gap:8px;border-top:1px solid #e5e7eb;background:#fff;padding:12px 14px 14px}.ps-support-composer textarea{display:block;height:44px;min-height:44px;max-height:96px;margin:0;resize:none;border-color:#d1d5db;border-radius:11px;padding:11px 12px;line-height:20px}.ps-support-composer textarea:focus{border-color:#3362b0;box-shadow:0 0 0 3px rgba(51,98,176,.12)}.ps-support-composer>.ps-support-primary{height:44px;min-height:44px;border-radius:11px;padding:0 15px}.ps-support-attach{display:grid;box-sizing:border-box;width:44px;height:44px;place-items:center;margin:0;border:1px solid #d1d5db;border-radius:11px;background:#fff;color:#3362b0;cursor:pointer;transition:.2s}.ps-support-attach:hover{border-color:#3362b0;background:#f5f8ff}.ps-support-attach svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ps-support-attach input{display:none}.ps-support-file-name{grid-column:1/-1;overflow:hidden;border-radius:7px;background:#eef2ff;padding:6px 8px;text-overflow:ellipsis;white-space:nowrap;color:#315fae;font-size:11px}" +
 		".ps-support-hours-banner{flex:0 0 auto;border-bottom:1px solid #fde68a;background:#fffbeb;color:#92400e;padding:10px 16px;font-size:12px;line-height:1.45}.ps-support-hours-banner[hidden]{display:none!important}.ps-support-chat>.ps-support-error{flex:0 0 auto;margin:10px 14px 0;padding:9px 11px}.ps-support-message-customer{border:1px solid #c9daf8;background:#e7effc;color:#173b70}.ps-support-message-customer .ps-support-attachment{border-color:#bfd1ef;background:rgba(255,255,255,.42)}.ps-support-message-customer .ps-support-attachment-action{background:#d4e2f8;color:#244f91}.ps-support-composer[hidden]{display:none!important}.ps-support-textarea{min-height:110px;resize:vertical}.ps-support-primary,.ps-support-secondary{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:pointer}.ps-support-link{border:0;background:transparent;color:#3362b0;padding:8px 0;font-weight:700;cursor:pointer}" +
 		".ps-support-primary{background:#3362b0;color:#fff}.ps-support-secondary{background:#f5f5f5;color:#222}.ps-support-error{border:1px solid #fecaca;background:#fef2f2;color:#991b1b;border-radius:8px;padding:10px;margin-bottom:12px}" +
-		".ps-support-success{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:8px;padding:10px;margin-bottom:12px}.ps-support-review{border:1px solid #eee;border-radius:8px;background:#fafafa;padding:10px;margin:12px 0}.ps-support-review div{margin:5px 0}@media(max-width:520px){.ps-support-panel{right:8px;bottom:76px;width:calc(100vw - 16px);max-height:calc(100dvh - 92px);border-radius:16px}.ps-support-panel.ps-support-panel-chat{height:min(680px,calc(100dvh - 92px))}.ps-support-messages{padding:14px 12px}.ps-support-message{max-width:88%}.ps-support-composer{grid-template-columns:42px minmax(0,1fr) auto;padding:10px 11px 12px}.ps-support-attach,.ps-support-composer textarea,.ps-support-composer>.ps-support-primary{height:42px;min-height:42px}.ps-support-composer>.ps-support-primary{padding:0 13px}}";
+		".ps-support-success{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:8px;padding:10px;margin-bottom:12px}.ps-support-review{border:1px solid #eee;border-radius:8px;background:#fafafa;padding:10px;margin:12px 0}.ps-support-review div{margin:5px 0}.ps-support-captcha{display:flex;justify-content:center}.ps-support-captcha:not(:empty){margin:0 0 10px}@media(max-width:520px){.ps-support-panel{right:8px;bottom:76px;width:calc(100vw - 16px);max-height:calc(100dvh - 92px);border-radius:16px}.ps-support-panel.ps-support-panel-chat{height:min(680px,calc(100dvh - 92px))}.ps-support-messages{padding:14px 12px}.ps-support-message{max-width:88%}.ps-support-composer{grid-template-columns:42px minmax(0,1fr) auto;padding:10px 11px 12px}.ps-support-attach,.ps-support-composer textarea,.ps-support-composer>.ps-support-primary{height:42px;min-height:42px}.ps-support-composer>.ps-support-primary{padding:0 13px}}";
 	document.head.appendChild(style);
 
 	var button = createElement("button", "ps-support-button");
@@ -217,6 +217,89 @@
 		conversation_stream: null,
 		hours_timer: null,
 	};
+
+	// Cloudflare Turnstile on new tickets. The key comes from /api/v1/support/config;
+	// with none set, tickets go without a token. Invisible unless Cloudflare wants a click.
+	var captcha = { siteKey: "", widgetId: null, token: "", waiting: [], loading: null };
+
+	function loadCaptchaConfig() {
+		return request("/api/v1/support/config")
+			.then(function (config) {
+				captcha.siteKey = (config && config.turnstile_site_key) || "";
+			})
+			.catch(function () {
+				captcha.siteKey = "";
+			});
+	}
+
+	function captchaGive(token) {
+		if (captcha.waiting.length) captcha.waiting.shift()(token);
+		else captcha.token = token;
+	}
+
+	function loadTurnstile() {
+		if (window.turnstile) return Promise.resolve();
+		if (captcha.loading) return captcha.loading;
+		captcha.loading = new Promise(function (resolve) {
+			window.psSupportTurnstileReady = resolve;
+			var script = document.createElement("script");
+			script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=psSupportTurnstileReady";
+			script.async = true;
+			document.head.appendChild(script);
+		});
+		return captcha.loading;
+	}
+
+	function mountCaptcha(container) {
+		if (!captcha.siteKey) return;
+		loadTurnstile().then(function () {
+			if (!container.isConnected) return;
+			if (captcha.widgetId !== null) {
+				window.turnstile.remove(captcha.widgetId);
+				captcha.widgetId = null;
+			}
+			captcha.token = "";
+			captcha.widgetId = window.turnstile.render(container, {
+				sitekey: captcha.siteKey,
+				appearance: "interaction-only",
+				callback: captchaGive,
+				"expired-callback": function () {
+					captcha.token = "";
+				},
+				"error-callback": function () {
+					if (captcha.waiting.length) captchaGive("");
+					return false;
+				},
+			});
+		});
+	}
+
+	function captchaToken() {
+		if (!captcha.siteKey) return Promise.resolve("");
+		return new Promise(function (resolve) {
+			var done = false;
+			function take(token) {
+				if (done) return;
+				done = true;
+				captcha.token = "";
+				resolve(token);
+				// A token works once; start on the next in case this submit fails.
+				if (captcha.widgetId !== null) window.turnstile.reset(captcha.widgetId);
+			}
+			if (captcha.token) {
+				take(captcha.token);
+				return;
+			}
+			captcha.waiting.push(take);
+			window.setTimeout(function () {
+				var i = captcha.waiting.indexOf(take);
+				if (i > -1) {
+					captcha.waiting.splice(i, 1);
+					take("");
+				}
+			}, 30000);
+		});
+	}
 
 	function isOutsideSupportHours(now) {
 		var parts = {};
@@ -462,21 +545,28 @@
 		);
 		review.appendChild(createElement("div", "", "Issue: " + state.description));
 		body.appendChild(review);
+		var captchaBox = createElement("div", "ps-support-captcha");
+		body.appendChild(captchaBox);
+		mountCaptcha(captchaBox);
 		var submit = createElement("button", "ps-support-primary", "Submit ticket");
 		submit.onclick = function () {
 			submit.disabled = true;
 			submit.textContent = "Submitting...";
-			request("/api/v1/support/tickets", {
-				method: "POST",
-				body: {
-					merchant_id: merchantId,
-					service_id: state.service_id,
-					transaction_id: state.transaction_id || null,
-					description: state.description,
-					attachments: [],
-					session_id: sessionId,
-				},
-			})
+			captchaToken()
+				.then(function (captchaTokenValue) {
+					return request("/api/v1/support/tickets", {
+						method: "POST",
+						body: {
+							merchant_id: merchantId,
+							service_id: state.service_id,
+							transaction_id: state.transaction_id || null,
+							description: state.description,
+							attachments: [],
+							session_id: sessionId,
+							captcha_token: captchaTokenValue,
+						},
+					});
+				})
 				.then(function (result) {
 					state.ticket_reference = result.ticket_reference;
 					logSession("submitted", {
@@ -992,9 +1082,9 @@
 		}
 		clearBody();
 		body.appendChild(createElement("p", "", "Loading support..."));
-		request("/api/v1/support/services")
-			.then(function (services) {
-				state.services = services;
+		Promise.all([request("/api/v1/support/services"), loadCaptchaConfig()])
+			.then(function (results) {
+				state.services = results[0];
 				logSession("opened");
 				renderIntro();
 			})
