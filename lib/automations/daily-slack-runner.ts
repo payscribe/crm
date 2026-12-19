@@ -886,7 +886,10 @@ async function sendProductEventThreadReplies({
 }
 
 export async function runDailySlackAutomations() {
-  const supabase = createSupabaseAdminClient();
+  // Reminders must reflect live ticket/lead state. Without no-store, Next.js
+  // can serve these Supabase GETs from its data cache, so records closed after
+  // the cache was filled keep getting SLA reminders indefinitely.
+  const supabase = createSupabaseAdminClient({ noStore: true });
   const [
     { data: businesses },
     { data: leads },
