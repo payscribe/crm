@@ -182,7 +182,7 @@ export default async function BankCasePage({ params, searchParams }: PageProps) 
               actions={
                 canEdit && !locked ? (
                   <FormModal buttonLabel="Edit details" title={`Edit ${bankCase.case_id}`}>
-                    <form action={updateBankCaseDetails} className="space-y-5">
+                    <form key={`details-${bankCase.updated_at}`} action={updateBankCaseDetails} className="space-y-5">
                       <input type="hidden" name="case_id" value={bankCase.case_id} />
                       <BankCaseFields
                         bankCase={bankCase}
@@ -292,7 +292,7 @@ export default async function BankCasePage({ params, searchParams }: PageProps) 
                 <ul className="space-y-2">{(attachments ?? []).map(renderAttachment)}</ul>
               )}
               {canEdit && !locked ? (
-                <form action={uploadBankCaseAttachments} className="mt-4 grid gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-[200px_1fr_auto]">
+                <form key={`upload-${attachments?.length ?? 0}`} action={uploadBankCaseAttachments} className="mt-4 grid gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-[200px_1fr_auto]">
                   <input type="hidden" name="case_id" value={bankCase.case_id} />
                   <select name="category" defaultValue="Merchant document" className={inputClass}>
                     {bankCaseAttachmentCategories.map((category) => (
@@ -309,7 +309,7 @@ export default async function BankCasePage({ params, searchParams }: PageProps) 
           <div className="space-y-6">
             {canEdit && nextStatuses.length > 0 ? (
               <Panel title="Move case forward">
-                <form action={changeBankCaseStatus} className="space-y-4">
+                <form key={`status-${bankCase.updated_at}`} action={changeBankCaseStatus} className="space-y-4">
                   <input type="hidden" name="case_id" value={bankCase.case_id} />
                   <Field label="Next status">
                     <select name="status" required defaultValue={nextStatuses[0]} className={inputClass}>
@@ -357,7 +357,7 @@ export default async function BankCasePage({ params, searchParams }: PageProps) 
 
             <Panel title="Timeline">
               {canEdit && !locked ? (
-                <form action={addBankCaseNote} className="mb-4 space-y-2">
+                <form key={`note-${events?.length ?? 0}`} action={addBankCaseNote} className="mb-4 space-y-2">
                   <input type="hidden" name="case_id" value={bankCase.case_id} />
                   <textarea name="note" rows={2} required placeholder="Add a note" className={inputClass} />
                   <SubmitButton variant="outline" size="sm" pendingText="Adding...">Add note</SubmitButton>
