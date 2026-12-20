@@ -2,6 +2,7 @@ export type CrmModule =
   | "Leads"
   | "Businesses"
   | "Tickets"
+  | "Bank Cases"
   | "Partners"
   | "Product Log"
   | "Reports"
@@ -46,6 +47,7 @@ export const crmModules: CrmModule[] = [
   "Leads",
   "Businesses",
   "Tickets",
+  "Bank Cases",
   "Partners",
   "Product Log",
   "Reports",

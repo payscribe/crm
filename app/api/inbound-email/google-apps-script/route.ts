@@ -1,6 +1,10 @@
+import type { InboundAttachment } from "@/lib/email/inbound-bank-case";
 import { processInboundTicket, type PostmarkInboundWebhookPayload } from "@/lib/email/inbound-ticket";
 import { verifyGoogleScriptRequest } from "@/lib/email/google-script-auth";
 import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 type GoogleMessage = {
   emailId?: unknown;
@@ -13,7 +17,25 @@ type GoogleMessage = {
   htmlBody?: unknown;
   date?: unknown;
   headers?: unknown;
+  attachments?: unknown;
 };
+
+// The script sends attachment metadata only; bank-case uploads go straight
+// to storage through signed URLs returned in the response.
+function attachmentMetadata(value: unknown): InboundAttachment[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry, position) => {
+    if (!entry || typeof entry !== "object") return [];
+    const item = entry as Record<string, unknown>;
+    if (typeof item.name !== "string" || typeof item.size !== "number") return [];
+    return [{
+      Name: item.name,
+      ContentType: typeof item.contentType === "string" ? item.contentType : "application/octet-stream",
+      ContentLength: item.size,
+      Index: typeof item.index === "number" ? item.index : position
+    }];
+  });
+}
 
 function address(value: string) {
   const match = value.match(/^(.*?)<([^>]+)>$/);
@@ -56,7 +78,8 @@ export async function POST(request: Request) {
     HtmlBody: typeof message.htmlBody === "string" ? message.htmlBody : "",
     MessageID: message.emailId,
     MessageStream: "inbound",
-    Headers: headers
+    Headers: headers,
+    Attachments: attachmentMetadata(message.attachments)
   };
   return processInboundTicket(payload, "google_apps_script", message.threadId);
 }

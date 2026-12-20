@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "google-apps-script-inbound-tickets.js"), "utf8");
 
-function harness(fetch) {
+function harness(fetch, attachments = []) {
   const values = new Map([
     ["CRM_BASE_URL", "https://crm.example"], ["CRM_SECRET", "test-secret"],
     ["MAILBOX_EMAIL", "tomiwa@payscribe.co"], ["INBOUND_QUERY", "label:crm-test"],
@@ -19,7 +19,8 @@ function harness(fetch) {
     isUnread: () => false, getHeader: () => "", getFrom: () => "Customer <buyer@example.com>",
     getReplyTo: () => "buyer@example.com", getTo: () => "tomiwa@payscribe.co",
     getSubject: () => "Card issue", getPlainBody: () => "Please help",
-    getBody: () => "<p>Please help</p>", getDate: () => new Date("2026-09-17T10:00:00Z")
+    getBody: () => "<p>Please help</p>", getDate: () => new Date("2026-09-17T10:00:00Z"),
+    getAttachments: () => attachments
   };
   const context = {
     PropertiesService: { getScriptProperties: () => ({
@@ -135,4 +136,63 @@ test("retries transient CRM fetch failures", () => {
   context.processOutboundTicketEmails();
   assert.equal(pendingCalls, 2);
   assert.equal(sends.length, 1);
+});
+
+function attachment(name, bytes) {
+  return {
+    getName: () => name, getContentType: () => "application/pdf", getSize: () => bytes.length,
+    copyBlob: () => ({ getBytes: () => bytes })
+  };
+}
+
+test("uploads bank-case files to signed URLs, confirms them, then marks the message done", () => {
+  const calls = [];
+  const files = [attachment("recall-letter.pdf", [1, 2, 3])];
+  const { context, values } = harness((url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith("/inbound-email/google-apps-script")) {
+      const sent = JSON.parse(options.payload);
+      assert.deepEqual(sent.attachments, [
+        { index: 0, name: "recall-letter.pdf", contentType: "application/pdf", size: 3 }
+      ]);
+      return response(201, { bankCaseId: "BC-00001", uploads: [{
+        attachmentId: "a-1", index: 0, name: "recall-letter.pdf",
+        contentType: "application/pdf", signedUrl: "https://storage.example/upload?token=x"
+      }] });
+    }
+    if (url.startsWith("https://storage.example/")) return response(200, {});
+    if (url.endsWith("/bank-case-attachments")) {
+      assert.deepEqual(JSON.parse(options.payload).attachmentIds, ["a-1"]);
+      return response(200, { confirmed: ["a-1"], missing: [] });
+    }
+    return response(404, {});
+  }, files);
+  context.processInboundTickets();
+  const upload = calls.find((call) => call.url.startsWith("https://storage.example/"));
+  assert.equal(upload.options.method, "put");
+  assert.deepEqual(upload.options.payload, [1, 2, 3]);
+  assert.ok(values.get("inbound_gmail-1"));
+});
+
+test("leaves the message for a retry when a bank-case upload fails", () => {
+  let inboundCalls = 0;
+  const files = [attachment("letter.pdf", [9])];
+  const { context, values } = harness((url) => {
+    if (url.endsWith("/inbound-email/google-apps-script")) {
+      inboundCalls++;
+      return response(inboundCalls === 1 ? 201 : 200, { uploads: [{
+        attachmentId: "a-2", index: 0, name: "letter.pdf",
+        contentType: "application/pdf", signedUrl: "https://storage.example/u"
+      }] });
+    }
+    if (url.startsWith("https://storage.example/")) {
+      return inboundCalls === 1 ? response(500, { error: "boom" }) : response(200, {});
+    }
+    return response(200, { confirmed: ["a-2"], missing: [] });
+  }, files);
+  context.processInboundTickets();
+  assert.equal(values.get("inbound_gmail-1"), undefined);
+  context.processInboundTickets();
+  assert.equal(inboundCalls, 2);
+  assert.ok(values.get("inbound_gmail-1"));
 });

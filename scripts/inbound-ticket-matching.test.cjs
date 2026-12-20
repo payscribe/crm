@@ -10,7 +10,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }
 }).outputText;
 
-function run({ messageId, inReplyTo, senderEmail = "customer@example.com", businesses = [] }) {
+function run({ messageId, inReplyTo, senderEmail = "customer@example.com", businesses = [], bankRoute = () => null }) {
   const tickets = [
     { ticket_id: "OPEN-1", status: "Open", customer_email: "customer@example.com",
       customer_notified_at: "2026-09-17T10:00:00Z", inbound_email_thread_id: "current-thread" },
@@ -76,6 +76,9 @@ function run({ messageId, inReplyTo, senderEmail = "customer@example.com", busin
     require(specifier) {
       if (specifier === "next/server") return { NextResponse: { json: (body) => body } };
       if (specifier === "@/lib/supabase/admin") return { createSupabaseAdminClient: () => supabase };
+      if (specifier === "@/lib/email/inbound-bank-case") return {
+        processInboundBankEmail: async (email) => bankRoute(email)
+      };
       if (specifier === "@/lib/email/outbound-events") return {
         queueTicketOpenedEmail: async () => true
       };
@@ -142,4 +145,18 @@ test("recognized business sender creates a ticket when no open ticket exists", a
   assert.equal(result.response.matchedBusinessId, "BIZ-1");
   assert.equal(result.createdTickets, 1);
   assert.equal(result.savedTickets[0].business_id, "BIZ-1");
+});
+
+test("bank sender is routed to Bank Cases and never opens a ticket", async () => {
+  let routed = null;
+  const result = await run({
+    messageId: "bank-1",
+    senderEmail: "recalls@accessbankplc.com",
+    businesses: [{ business_id: "B1", business_name: "Bank", email: "recalls@accessbankplc.com" }],
+    bankRoute: (email) => { routed = email; return { bankCaseId: "BC-00001" }; }
+  });
+  assert.equal(routed.senderEmail, "recalls@accessbankplc.com");
+  assert.equal(routed.messageId, "bank-1");
+  assert.deepEqual(result.response, { bankCaseId: "BC-00001" });
+  assert.equal(result.createdTickets, 0);
 });
