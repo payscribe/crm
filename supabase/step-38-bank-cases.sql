@@ -55,7 +55,7 @@ returns integer
 language sql
 immutable
 set search_path = public
-as $
+as $$
   select case case_status
     when 'New' then 1
     when 'Under review' then 2
@@ -179,7 +179,7 @@ create or replace function public.enforce_bank_case_status_flow()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'INSERT' then
     if new.status <> 'New' then
