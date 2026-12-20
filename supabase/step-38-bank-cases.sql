@@ -54,7 +54,8 @@ create or replace function public.bank_case_status_rank(case_status text)
 returns integer
 language sql
 immutable
-as $$
+set search_path = public
+as $
   select case case_status
     when 'New' then 1
     when 'Under review' then 2
@@ -177,7 +178,8 @@ for each row execute function public.set_updated_at();
 create or replace function public.enforce_bank_case_status_flow()
 returns trigger
 language plpgsql
-as $$
+set search_path = public
+as $
 begin
   if tg_op = 'INSERT' then
     if new.status <> 'New' then
@@ -297,6 +299,9 @@ begin
   return new;
 end;
 $$;
+
+-- Only the trigger should run this; keep it out of the public API.
+revoke execute on function public.log_bank_case_status_event() from public, anon, authenticated;
 
 drop trigger if exists log_bank_case_status_event on public.bank_cases;
 create trigger log_bank_case_status_event
