@@ -1,6 +1,9 @@
 import { processInboundTicket, type PostmarkInboundWebhookPayload } from "@/lib/email/inbound-ticket";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
 export async function POST(request: Request) {
   if (process.env.EMAIL_PROVIDER === "google_apps_script") {
     return NextResponse.json({ ignored: true, reason: "Postmark inbound is disabled" });

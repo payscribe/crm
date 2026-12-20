@@ -9,6 +9,8 @@ const THREAD_PAGE_SIZE = 50;
 const MAX_THREAD_PAGES = 5;
 const MAX_MESSAGES_PER_RUN = 50;
 const CRM_MAX_ATTEMPTS = 3;
+// Bank-case evidence files above this size are skipped by the CRM.
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
 function crmSettings() {
   const properties = PropertiesService.getScriptProperties();
@@ -102,12 +104,23 @@ function processInboundTickets() {
               return { Name: name, Value: message.getHeader(name) || "" };
             });
           try {
-            crmRequest("/api/inbound-email/google-apps-script", "post", {
+            const files = message.getAttachments({ includeInlineImages: false, includeAttachments: true });
+            const result = crmRequest("/api/inbound-email/google-apps-script", "post", {
               emailId: message.getId(), threadId: thread.getId(),
               from: message.getFrom(), replyTo: message.getReplyTo(), to: message.getTo(),
               subject: message.getSubject(), body: message.getPlainBody(),
-              htmlBody: message.getBody(), date: message.getDate().toISOString(), headers
+              htmlBody: message.getBody(), date: message.getDate().toISOString(), headers,
+              attachments: files.map(function (file, index) {
+                return { index: index, name: file.getName(), contentType: file.getContentType(),
+                  size: file.getSize() };
+              })
             });
+            // Bank emails come back with signed upload URLs for their files.
+            // The message is only marked done once every file is stored, so a
+            // failed upload is retried on the next run.
+            if (result && result.uploads && result.uploads.length) {
+              uploadBankCaseAttachments(files, result.uploads);
+            }
             properties.setProperty(marker, new Date().toISOString());
           } catch (error) {
             Logger.log("Inbound " + message.getId() + ": " + error);
@@ -117,6 +130,34 @@ function processInboundTickets() {
       if (threads.length < THREAD_PAGE_SIZE) break;
     }
   });
+}
+
+function uploadBankCaseAttachments(files, uploads) {
+  const uploaded = [];
+  for (const upload of uploads) {
+    const file = files[upload.index];
+    if (!file || file.getName() !== upload.name || file.getSize() > MAX_ATTACHMENT_BYTES) {
+      throw new Error("Attachment " + upload.name + " no longer matches the email");
+    }
+    const response = UrlFetchApp.fetch(upload.signedUrl, {
+      method: "put",
+      contentType: upload.contentType,
+      headers: { "x-upsert": "true" },
+      payload: file.copyBlob().getBytes(),
+      muteHttpExceptions: true
+    });
+    const status = response.getResponseCode();
+    if (status < 200 || status >= 300) {
+      throw new Error("Upload of " + upload.name + " returned " + status + ": " +
+        response.getContentText());
+    }
+    uploaded.push(upload.attachmentId);
+  }
+  const confirmation = crmRequest("/api/inbound-email/google-apps-script/bank-case-attachments",
+    "post", { attachmentIds: uploaded });
+  if (confirmation && confirmation.missing && confirmation.missing.length) {
+    throw new Error("CRM could not find uploaded files: " + confirmation.missing.join(", "));
+  }
 }
 
 function processOutboundTicketEmails() {

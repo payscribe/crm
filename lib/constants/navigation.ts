@@ -13,6 +13,7 @@ export const navigationItems: NavigationItem[] = [
   { label: "Businesses", href: "/businesses", module: "Businesses" },
   { label: "Tickets", href: "/tickets", module: "Tickets" },
   { label: "Ticket Documentation", href: "/ticket-documentation", module: "Tickets" },
+  { label: "Bank Cases", href: "/bank-cases", module: "Bank Cases" },
   { label: "Partners", href: "/partners", module: "Partners" },
   { label: "Product Log", href: "/product-log", module: "Product Log" },
   { label: "Reports", href: "/reports", module: "Reports" },

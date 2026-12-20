@@ -1,3 +1,7 @@
+import {
+  processInboundBankEmail,
+  type InboundAttachment
+} from "@/lib/email/inbound-bank-case";
 import { queueTicketOpenedEmail } from "@/lib/email/outbound-events";
 import { sendSlackChannelMessage } from "@/lib/notifications/slack";
 import { ticketOpenedSlackMessage } from "@/lib/notifications/ticket-messages";
@@ -28,6 +32,7 @@ export type PostmarkInboundWebhookPayload = {
   MessageID: string;
   MessageStream: string;
   Headers?: Array<{ Name: string; Value: string }>;
+  Attachments?: InboundAttachment[];
 };
 
 export async function processInboundTicket(
@@ -59,6 +64,26 @@ export async function processInboundTicket(
       ? (replyToName ?? payload.FromFull?.Name ?? null)
       : (payload.FromFull?.Name ?? null)
   };
+
+  // Emails from listed partner banks become Bank Cases, not tickets.
+  if (emailId && sender.email) {
+    const bankResponse = await processInboundBankEmail({
+      provider,
+      messageId: emailId,
+      threadId,
+      senderEmail: sender.email,
+      senderName: sender.name,
+      to: payload.To ?? "",
+      subject: payload.Subject || "",
+      bodyText: body,
+      bodyHtml: payload.HtmlBody || null,
+      receivedAt,
+      headers: payload.Headers ?? [],
+      attachments: payload.Attachments ?? [],
+      rawPayload: payload
+    });
+    if (bankResponse) return bankResponse;
+  }
 
   if (!emailId || !sender.email || !body) {
     return NextResponse.json(
