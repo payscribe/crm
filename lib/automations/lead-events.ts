@@ -60,7 +60,7 @@ function eventForLead({
 }
 
 function isFollowUpDue(lead: Lead) {
-  if (isClosedLead(lead) || !lead.next_followup_date) {
+  if (!lead.next_followup_date) {
     return false;
   }
 
@@ -95,6 +95,11 @@ export function buildLeadAutomationEvents({
   const events: NewAutomationEvent[] = [];
 
   for (const lead of leads) {
+    // Closed leads get no reminders of any kind, even if still marked Hot or New.
+    if (isClosedLead(lead)) {
+      continue;
+    }
+
     const owner = assignedOwner(lead, staffById);
 
     if (isFollowUpDue(lead)) {
