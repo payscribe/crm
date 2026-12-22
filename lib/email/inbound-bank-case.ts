@@ -7,8 +7,10 @@ import { matchBusinessForCase } from "@/lib/bank-cases/business-match";
 import {
   extractAmount,
   extractSessionId,
+  extractSessionIds,
   findBankPartner,
-  guessBankCaseType
+  guessBankCaseType,
+  pickCaseForSessionIds
 } from "@/lib/bank-cases/detection";
 import { bankCaseAttachmentBucket } from "@/lib/constants/bank-cases";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -105,6 +107,27 @@ export async function processInboundBankEmail(email: InboundBankEmail) {
     .maybeSingle<{ case_id: string }>();
 
   let caseId = threadEmail?.case_id ?? null;
+
+  // Otherwise join the case for the same transaction. This covers cases logged
+  // by hand and banks that chase on a new thread. Storing the email on the case
+  // also ties the thread to it, so later replies match above.
+  if (!caseId) {
+    const sessionIds = extractSessionIds(email.subject, email.bodyText);
+    if (sessionIds.length > 0) {
+      const { data: sameTransaction, error } = await supabase
+        .from("bank_cases")
+        .select("case_id, session_id")
+        .in("session_id", sessionIds)
+        .order("created_at", { ascending: true })
+        .returns<Array<{ case_id: string; session_id: string | null }>>();
+      if (error) {
+        // A failed lookup must not open a duplicate; the script will retry.
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      caseId = pickCaseForSessionIds(sessionIds, sameTransaction ?? []);
+    }
+  }
+
   const newCase = !caseId;
 
   if (!caseId) {

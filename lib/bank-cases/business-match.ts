@@ -15,10 +15,32 @@ function normaliseName(value: string) {
     .trim();
 }
 
+// Some merchants are saved under their email address instead of a name.
+function isEmailAddress(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+// Our own records (e.g. "support@payscribe.co") are in every bank email.
+function isOwnBusiness(name: string) {
+  return /\bpayscribe\b/i.test(name);
+}
+
+function extractEmailAddresses(text: string) {
+  return new Set((text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) ?? []).map((address) => address.toLowerCase()));
+}
+
+function withoutAddressesAndLinks(text: string) {
+  return text
+    .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, " ")
+    .replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, " ");
+}
+
 // Links a case to a business, most reliable rule first:
 // 1. a virtual account already linked to a business on an earlier case;
 // 2. the beneficiary account name equals a business name;
-// 3. exactly one business name (8+ characters) appears in the email text.
+// 3. exactly one business name (8+ characters) appears in the email text. A
+//    business saved under an email address needs that exact address.
+// Payscribe's own business records are never matched.
 // Anything else is left for staff to pick.
 export async function matchBusinessForCase(
   supabase: SupabaseClient,
@@ -64,7 +86,7 @@ export async function matchBusinessForCase(
       .order("business_id")
       .range(from, from + 999)
       .returns<Array<{ business_id: string; business_name: string }>>();
-    businesses.push(...(page ?? []));
+    businesses.push(...(page ?? []).filter((business) => !isOwnBusiness(business.business_name)));
     if (!page || page.length < 1000) break;
   }
   if (businesses.length === 0) return null;
@@ -85,8 +107,12 @@ export async function matchBusinessForCase(
   }
 
   if (text?.trim()) {
-    const haystack = ` ${normaliseName(text)} `;
+    const haystack = ` ${normaliseName(withoutAddressesAndLinks(text))} `;
+    const addresses = extractEmailAddresses(text);
     const matches = businesses.filter((business) => {
+      if (isEmailAddress(business.business_name)) {
+        return addresses.has(business.business_name.trim().toLowerCase());
+      }
       const name = normaliseName(business.business_name);
       return name.length >= 8 && haystack.includes(` ${name} `);
     });
