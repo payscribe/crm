@@ -63,6 +63,29 @@ export function extractSessionId(text: string) {
   return text.match(/(?<!\d)\d{30}(?!\d)/)?.[0] ?? null;
 }
 
+// Session IDs that say which transaction an email is about, in order. IDs in
+// the subject win over the body, which may quote other transactions.
+export function extractSessionIds(subject: string, body: string) {
+  for (const text of [subject, body]) {
+    const ids = Array.from(new Set(text.match(/(?<!\d)\d{30}(?!\d)/g) ?? []));
+    if (ids.length > 0) return ids;
+  }
+  return [];
+}
+
+// Picks the existing case an email belongs to. Banks often report several
+// linked transfers in one email and the case is logged under the first, so the
+// first ID must match. If another ID belongs to a different case the email
+// covers both, and no single case is safe to join. Cases come oldest first.
+export function pickCaseForSessionIds(
+  sessionIds: string[],
+  cases: Array<{ case_id: string; session_id: string | null }>
+) {
+  const matched = cases.filter((row) => row.session_id && sessionIds.includes(row.session_id));
+  if (matched.some((row) => row.session_id !== sessionIds[0])) return null;
+  return matched[0]?.case_id ?? null;
+}
+
 export function extractAmount(text: string) {
   const patterns = [
     /amount[^\d\n]{0,25}?(?:NGN|₦|N)\s?([\d,]+(?:\.\d{1,2})?)/i,
